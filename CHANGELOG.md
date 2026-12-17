@@ -13,5 +13,14 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Jablotron 100+ integration, created from the Gladys JavaScript template.
+- Sections (full/partial arming and alarm state), PG outputs and sensors as Gladys devices, read from and driven through a local TCP bridge (JSON lines).
+- Scene triggers: alarm triggered, section arming changed, alert reported.
+- Scene actions: arm or disarm a section, switch a PG output, refresh the states.
+- Dashboard widget "Alarm status" with a "Disarm all" button.
+- Documentation, manifest texts and cover image in English, French, German and Spanish.
+
+### Removed
+
+- The demo devices, actions and weather provider of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-jablotron-100/commits/main
