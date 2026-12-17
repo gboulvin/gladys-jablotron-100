@@ -1,41 +1,43 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Scene actions: operations a scene author places in a scene. Declared in the
+// manifest `scene_actions`, handled here by `key`, registered by index.js.
+// `fields` arrive resolved and validated; the returned object holds the
+// declared `outputs`. Throwing fails THIS action only.
+// Never fire a scene event as a consequence of an action: a scene bound to it
+// would loop (the bridge feedback fires events by itself).
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { ARM_MODES } from './jablotron.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+function requireLink(link) {
+  if (!link) {
+    throw new Error('The Jablotron bridge is not configured');
+  }
+  return link;
+}
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async arm_section(gladys, { fields, link }) {
+    logger.info(`Scene action arm_section <- section ${fields.section}, ${fields.mode}`);
+    if (!ARM_MODES.includes(fields.mode)) {
+      throw new Error(`Unknown mode: ${fields.mode}`);
+    }
+    requireLink(link).armSection(Number(fields.section), fields.mode);
+    return { sent: true };
+  },
+
+  async set_pg_output(gladys, { fields, link }) {
+    logger.info(`Scene action set_pg_output <- output ${fields.output}, ${fields.state}`);
+    requireLink(link).setPgOutput(Number(fields.output), fields.state === 'on');
+    return { sent: true };
+  },
+
+  async refresh_states(gladys, { link }) {
+    logger.info('Scene action refresh_states');
+    requireLink(link).sync();
+    return { sent: true };
   },
 };

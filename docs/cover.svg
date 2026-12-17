@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <rect width="800" height="534" fill="#12263f"/>
+  <rect x="0" y="420" width="800" height="114" fill="#0c1b2e"/>
+  <g transform="translate(400 190)">
+    <path d="M0 -120 L100 -80 V10 C100 70 55 110 0 130 C-55 110 -100 70 -100 10 V-80 Z" fill="#d52b1e"/>
+    <path d="M0 -98 L82 -66 V8 C82 58 46 92 0 109 C-46 92 -82 58 -82 8 V-66 Z" fill="#12263f"/>
+    <rect x="-34" y="-10" width="68" height="52" rx="8" fill="#ffffff"/>
+    <path d="M-20 -10 V-30 a20 20 0 0 1 40 0 V-10" fill="none" stroke="#ffffff" stroke-width="9"/>
+    <circle cx="0" cy="16" r="7" fill="#d52b1e"/>
+  </g>
+  <text x="400" y="400" font-family="Helvetica, Arial, sans-serif" font-size="82" font-weight="700" fill="#ffffff" text-anchor="middle">Jablotron 100+</text>
+  <text x="400" y="470" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#9db3cc" text-anchor="middle">Gladys Assistant</text>
+</svg>

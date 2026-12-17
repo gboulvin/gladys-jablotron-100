@@ -2,76 +2,69 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
+import { ALARM_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
 import { normalizeConfig } from '../src/config.js';
+import { JablotronLink } from '../src/jablotron.js';
 
 const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const widget = WIDGETS[ALARM_STATUS_WIDGET];
+const config = normalizeConfig({ host: 'h', sections: 3 });
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+function link() {
+  const sent = [];
+  const l = new JablotronLink({ host: 'h', port: 1 });
+  l.connected = true;
+  l.socket = { write: (d) => sent.push(JSON.parse(d)) };
+  l.sent = sent;
+  return l;
+}
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
+const get = (cfg, l) =>
+  widget.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg, link: l });
+
+test('the content is rendered exactly as sent', async () => {
+  const l = link();
+  l.onLine('{"type":"section","id":1,"state":"armed_away"}');
+  l.onLine('{"type":"section","id":2,"state":"disarmed","triggered":true}');
+  assert.deepEqual(validateWidgetContent(await get(config, l)), []);
+  assert.deepEqual(validateWidgetContent(await get(config, null)), []);
 });
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
+test('the widget shows each section, and an alarm in danger color', async () => {
+  const l = link();
+  l.onLine('{"type":"section","id":2,"state":"armed_away","triggered":true}');
+  const content = await get(config, l);
+  const items = content.components[0].items;
+  assert.equal(items.length, 4, 'connection + 3 sections');
+  assert.equal(items[2].color, 'danger');
+  assert.equal(items[1].color, 'neutral', 'unknown until reported');
 });
 
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
-  );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+test('without sections there is no disarm button', async () => {
+  const content = await get(normalizeConfig({ sections: 0 }), link());
+  assert.ok(!content.components.some((c) => c.type === 'button'));
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
-});
-
-test('an unknown widget action fails, so the user sees the error', async () => {
+test('the disarm button disarms every section', async () => {
+  const l = link();
+  const toast = await widget.action(gladys, {
+    actionKey: 'disarm_all',
+    params: {},
+    config,
+    link: l,
+  });
+  assert.equal(l.sent.length, 3);
+  assert.ok(l.sent.every((m) => m.mode === 'disarm'));
+  assert.ok(toast.en);
+  await assert.rejects(widget.action(gladys, { actionKey: 'nope', config, link: l }), /Unknown/);
   await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
+    widget.action(gladys, { actionKey: 'disarm_all', config, link: null }),
+    /not configured/,
   );
 });
 
 test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+  const fake = createFakeGladys();
+  refreshWidgets(fake);
+  assert.deepEqual(fake.fake.widgetRefreshes, [ALARM_STATUS_WIDGET]);
 });

@@ -4,175 +4,614 @@
   "name": "Jablotron 100+",
   "description": {
     "en": "Jablotron 100+ alarm: arming by section, sensors, PG outputs, alerts",
-    "fr": "Intégration Jablotron 100+ pour Gladys Assistant.",
-    "de": "Jablotron 100+-Integration für Gladys Assistant.",
-    "es": "Integración de Jablotron 100+ para Gladys Assistant."
+    "fr": "Alarme Jablotron 100+ : armement par section, capteurs, sorties PG, alertes",
+    "de": "Jablotron 100+ Alarm: Bereiche scharf schalten, Sensoren, PG-Ausgänge, Alarme",
+    "es": "Alarma Jablotron 100+: armado por sección, sensores, salidas PG y alertas"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-jablotron-100:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-jablotron-100/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The integration talks to a bridge on your local network that exposes the Jablotron 100+ control panel as JSON lines over TCP (see the documentation). Enter its address and how many sections, PG outputs and sensors to create.",
+        "fr": "L'intégration dialogue avec un pont de votre réseau local qui expose la centrale Jablotron 100+ en lignes JSON sur TCP (voir la documentation). Indiquez son adresse et le nombre de sections, sorties PG et capteurs à créer.",
+        "de": "Die Integration spricht mit einer Bridge in Ihrem lokalen Netzwerk, die die Jablotron-100+-Zentrale als JSON-Zeilen über TCP bereitstellt (siehe Dokumentation). Geben Sie die Adresse und die Anzahl der Bereiche, PG-Ausgänge und Sensoren an.",
+        "es": "La integración habla con un puente de su red local que expone la central Jablotron 100+ como líneas JSON por TCP (véase la documentación). Indique su dirección y cuántas secciones, salidas PG y sensores crear."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/kukulich/home-assistant-jablotron100",
+          "label": {
+            "en": "Home Assistant integration (reference)",
+            "fr": "Intégration Home Assistant (référence)",
+            "de": "Home-Assistant-Integration (Referenz)",
+            "es": "Integración de Home Assistant (referencia)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Bridge address",
+        "fr": "Adresse du pont",
+        "de": "Bridge-Adresse",
+        "es": "Dirección del puente"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "IP address or host name of the bridge.",
+        "fr": "Adresse IP ou nom d'hôte du pont.",
+        "de": "IP-Adresse oder Hostname der Bridge.",
+        "es": "Dirección IP o nombre de host del puente."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
+      "key": "port",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "label": {
+        "en": "Bridge port",
+        "fr": "Port du pont",
+        "de": "Bridge-Port",
+        "es": "Puerto del puente"
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
-    }
-  ],
-  "actions": [
-    {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "default": 8099,
+      "min": 1,
+      "max": 65535
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "sections",
+      "type": "number",
+      "label": {
+        "en": "Sections",
+        "fr": "Sections",
+        "de": "Bereiche",
+        "es": "Secciones"
+      },
+      "description": {
+        "en": "Number of arming sections to create (1 to 15).",
+        "fr": "Nombre de sections d'armement à créer (1 à 15).",
+        "de": "Anzahl der anzulegenden Bereiche (1 bis 15).",
+        "es": "Número de secciones de armado a crear (1 a 15)."
+      },
+      "required": false,
+      "default": 1,
+      "min": 0,
+      "max": 15
+    },
+    {
+      "key": "pg_outputs",
+      "type": "number",
+      "label": {
+        "en": "PG outputs",
+        "fr": "Sorties PG",
+        "de": "PG-Ausgänge",
+        "es": "Salidas PG"
+      },
+      "description": {
+        "en": "Number of programmable outputs to create (0 to 32).",
+        "fr": "Nombre de sorties programmables à créer (0 à 32).",
+        "de": "Anzahl der anzulegenden programmierbaren Ausgänge (0 bis 32).",
+        "es": "Número de salidas programables a crear (0 a 32)."
+      },
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 32
+    },
+    {
+      "key": "sensors",
+      "type": "number",
+      "label": {
+        "en": "Sensors",
+        "fr": "Capteurs",
+        "de": "Sensoren",
+        "es": "Sensores"
+      },
+      "description": {
+        "en": "Number of detector positions to create (0 to 50).",
+        "fr": "Nombre de positions de détecteurs à créer (0 à 50).",
+        "de": "Anzahl der anzulegenden Melderpositionen (0 bis 50).",
+        "es": "Número de posiciones de detectores a crear (0 a 50)."
+      },
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 50
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "alarm_triggered",
+      "label": {
+        "en": "Alarm triggered",
+        "fr": "Alarme déclenchée",
+        "de": "Alarm ausgelöst",
+        "es": "Alarma activada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A section went into alarm.",
+        "fr": "Une section est passée en alarme.",
+        "de": "Ein Bereich hat Alarm ausgelöst.",
+        "es": "Una sección ha entrado en alarma."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Section",
+            "fr": "Section",
+            "de": "Bereich",
+            "es": "Sección"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "section",
+          "type": "number",
+          "label": {
+            "en": "Section number",
+            "fr": "Numéro de section",
+            "de": "Bereichsnummer",
+            "es": "Número de sección"
+          }
+        }
+      ]
+    },
+    {
+      "key": "section_state_changed",
+      "label": {
+        "en": "Section arming changed",
+        "fr": "Armement d'une section modifié",
+        "de": "Scharfschaltung geändert",
+        "es": "Armado de sección modificado"
+      },
+      "description": {
+        "en": "A section was armed, partially armed or disarmed.",
+        "fr": "Une section a été armée, armée partiellement ou désarmée.",
+        "de": "Ein Bereich wurde scharf, teilscharf oder unscharf geschaltet.",
+        "es": "Una sección fue armada, armada parcialmente o desarmada."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Section",
+            "fr": "Section",
+            "de": "Bereich",
+            "es": "Sección"
+          }
         },
         {
-          "key": "target",
+          "key": "state",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "disarmed",
+              "label": {
+                "en": "Disarmed",
+                "fr": "Désarmée",
+                "de": "Unscharf",
+                "es": "Desarmada"
+              }
+            },
+            {
+              "value": "armed_away",
+              "label": {
+                "en": "Armed",
+                "fr": "Armée",
+                "de": "Scharf",
+                "es": "Armada"
+              }
+            },
+            {
+              "value": "armed_partial",
+              "label": {
+                "en": "Partially armed",
+                "fr": "Armée partiellement",
+                "de": "Teilscharf",
+                "es": "Armada parcialmente"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "section",
+          "type": "number",
+          "label": {
+            "en": "Section number",
+            "fr": "Numéro de section",
+            "de": "Bereichsnummer",
+            "es": "Número de sección"
+          }
+        },
+        {
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "alert",
+      "label": {
+        "en": "Alert reported",
+        "fr": "Alerte signalée",
+        "de": "Meldung gemeldet",
+        "es": "Alerta notificada"
+      },
+      "description": {
+        "en": "The control panel reported an alert (tamper, fire, power...).",
+        "fr": "La centrale a signalé une alerte (sabotage, incendie, secteur...).",
+        "de": "Die Zentrale hat eine Meldung gesendet (Sabotage, Feuer, Strom ...).",
+        "es": "La central notificó una alerta (sabotaje, incendio, red...)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Section",
+            "fr": "Section",
+            "de": "Bereich",
+            "es": "Sección"
+          }
+        },
+        {
+          "key": "kind",
+          "type": "multi_select",
+          "label": {
+            "en": "Kind of alert",
+            "fr": "Type d'alerte",
+            "de": "Art der Meldung",
+            "es": "Tipo de alerta"
+          },
+          "options": [
+            {
+              "value": "intrusion",
+              "label": {
+                "en": "Intrusion",
+                "fr": "Intrusion",
+                "de": "Einbruch",
+                "es": "Intrusión"
+              }
+            },
+            {
+              "value": "tamper",
+              "label": {
+                "en": "Tamper",
+                "fr": "Sabotage",
+                "de": "Sabotage",
+                "es": "Sabotaje"
+              }
+            },
+            {
+              "value": "fire",
+              "label": {
+                "en": "Fire",
+                "fr": "Incendie",
+                "de": "Feuer",
+                "es": "Incendio"
+              }
+            },
+            {
+              "value": "panic",
+              "label": {
+                "en": "Panic",
+                "fr": "Panique",
+                "de": "Panik",
+                "es": "Pánico"
+              }
+            },
+            {
+              "value": "power",
+              "label": {
+                "en": "Power supply",
+                "fr": "Alimentation",
+                "de": "Stromversorgung",
+                "es": "Alimentación"
+              }
+            },
+            {
+              "value": "battery",
+              "label": {
+                "en": "Battery",
+                "fr": "Batterie",
+                "de": "Batterie",
+                "es": "Batería"
+              }
+            },
+            {
+              "value": "wrong_code",
+              "label": {
+                "en": "Wrong code",
+                "fr": "Code erroné",
+                "de": "Falscher Code",
+                "es": "Código erróneo"
+              }
+            },
+            {
+              "value": "other",
+              "label": {
+                "en": "Other",
+                "fr": "Autre",
+                "de": "Sonstiges",
+                "es": "Otro"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "kind",
+          "type": "string",
+          "label": {
+            "en": "Kind of alert",
+            "fr": "Type d'alerte",
+            "de": "Art der Meldung",
+            "es": "Tipo de alerta"
+          }
+        },
+        {
+          "key": "section",
+          "type": "number",
+          "label": {
+            "en": "Section number",
+            "fr": "Numéro de section",
+            "de": "Bereichsnummer",
+            "es": "Número de sección"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "arm_section",
+      "label": {
+        "en": "Arm or disarm a section",
+        "fr": "Armer ou désarmer une section",
+        "de": "Bereich scharf/unscharf schalten",
+        "es": "Armar o desarmar una sección"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Arm fully, partially or disarm a section.",
+        "fr": "Arme, arme partiellement ou désarme une section.",
+        "de": "Schaltet einen Bereich scharf, teilscharf oder unscharf.",
+        "es": "Arma, arma parcialmente o desarma una sección."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
+          "key": "section",
+          "type": "number",
+          "label": {
+            "en": "Section number",
+            "fr": "Numéro de section",
+            "de": "Bereichsnummer",
+            "es": "Número de sección"
+          },
+          "required": true,
+          "default": 1,
+          "min": 1,
+          "max": 15
+        },
+        {
+          "key": "mode",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "required": true,
+          "default": "away",
+          "label": {
+            "en": "Action",
+            "fr": "Action",
+            "de": "Aktion",
+            "es": "Acción"
+          },
+          "options": [
+            {
+              "value": "away",
+              "label": {
+                "en": "Arm",
+                "fr": "Armer",
+                "de": "Scharf schalten",
+                "es": "Armar"
+              }
+            },
+            {
+              "value": "partial",
+              "label": {
+                "en": "Arm partially",
+                "fr": "Armer partiellement",
+                "de": "Teilscharf schalten",
+                "es": "Armar parcialmente"
+              }
+            },
+            {
+              "value": "disarm",
+              "label": {
+                "en": "Disarm",
+                "fr": "Désarmer",
+                "de": "Unscharf schalten",
+                "es": "Desarmar"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "sent",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Request sent",
+            "fr": "Demande envoyée",
+            "de": "Anfrage gesendet",
+            "es": "Solicitud enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_pg_output",
+      "label": {
+        "en": "Switch a PG output",
+        "fr": "Commuter une sortie PG",
+        "de": "PG-Ausgang schalten",
+        "es": "Conmutar una salida PG"
+      },
+      "description": {
+        "en": "Turn a programmable output on or off.",
+        "fr": "Active ou désactive une sortie programmable.",
+        "de": "Schaltet einen programmierbaren Ausgang ein oder aus.",
+        "es": "Activa o desactiva una salida programable."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "output",
+          "type": "number",
+          "label": {
+            "en": "PG output number",
+            "fr": "Numéro de sortie PG",
+            "de": "PG-Ausgangsnummer",
+            "es": "Número de salida PG"
+          },
+          "required": true,
+          "default": 1,
+          "min": 1,
+          "max": 32
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "required": true,
+          "default": "on",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Zustand",
+            "es": "Estado"
+          },
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Activée",
+                "de": "Ein",
+                "es": "Activada"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Désactivée",
+                "de": "Aus",
+                "es": "Desactivada"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Request sent",
+            "fr": "Demande envoyée",
+            "de": "Anfrage gesendet",
+            "es": "Solicitud enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_states",
+      "label": {
+        "en": "Refresh the states",
+        "fr": "Rafraîchir les états",
+        "de": "Zustände aktualisieren",
+        "es": "Actualizar los estados"
+      },
+      "description": {
+        "en": "Ask the bridge to resend every state.",
+        "fr": "Demande au pont de renvoyer tous les états.",
+        "de": "Fordert die Bridge auf, alle Zustände erneut zu senden.",
+        "es": "Pide al puente que reenvíe todos los estados."
+      },
+      "timeout_seconds": 15,
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Request sent",
+            "fr": "Demande envoyée",
+            "de": "Anfrage gesendet",
+            "es": "Solicitud enviada"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "alarm_status",
+      "label": {
+        "en": "Alarm status",
+        "fr": "État de l'alarme",
+        "de": "Alarmstatus",
+        "es": "Estado de la alarma"
       },
-      "icon": "activity",
+      "description": {
+        "en": "State of each section, bridge connection and a disarm button.",
+        "fr": "État de chaque section, connexion au pont et bouton de désarmement.",
+        "de": "Zustand jedes Bereichs, Bridge-Verbindung und Unscharf-Schaltfläche.",
+        "es": "Estado de cada sección, conexión al puente y botón de desarme."
+      },
+      "icon": "shield",
       "action_timeout_seconds": 15
     }
   ]
