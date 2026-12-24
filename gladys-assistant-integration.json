@@ -8,8 +8,8 @@
     "de": "Jablotron 100+ Alarm: Bereiche scharf schalten, Sensoren, PG-Ausgänge, Alarme",
     "es": "Alarma Jablotron 100+: armado por sección, sensores, salidas PG y alertas"
   },
-  "version": "1.1.0",
-  "docker_image": "ghcr.io/gboulvin/gladys-jablotron-100:1.1.0",
+  "version": "1.1.1",
+  "docker_image": "ghcr.io/gboulvin/gladys-jablotron-100:1.1.1",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-jablotron-100/main/cover.png",
   "categories": ["security"],
